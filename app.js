@@ -70,10 +70,10 @@ function updateUserNavStatus() {
     const userStatusPill = document.getElementById("currentUsername");
 
     if (user) {
-        if (navLogin) navLogin.innerHTML = `<i class="fa-solid fa-user"></i> ${user.name.split(' ')[0]}`;
+        if (navLogin) navLogin.innerHTML = `<i class="fas fa-user-check"></i> ${user.name.split(' ')[0]}`;
         if (userStatusPill) userStatusPill.innerText = `${user.name} (${user.id})`;
     } else {
-        if (navLogin) navLogin.innerHTML = `<i class="fa-solid fa-user-check"></i> Login`;
+        if (navLogin) navLogin.innerHTML = `<i class="fas fa-user"></i> Login`;
         if (userStatusPill) userStatusPill.innerText = "Guest (Not logged in)";
     }
 }
@@ -148,9 +148,9 @@ function renderGroups(filteredList = null) {
 
     if (groups.length === 0) {
         grid.innerHTML = `
-            <div style="grid-column: 1/-1; text-align: center; padding: 40px; background: white; border-radius: 8px;">
-                <i class="fa-solid fa-folder-open" style="font-size: 2.5rem; color: #9ca3af; margin-bottom: 10px;"></i>
-                <p style="color: #6b7280; font-weight: 500;">No study groups found matching your criteria.</p>
+            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">
+                <i class="fas fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                <p>No study groups found matching your criteria.</p>
             </div>
         `;
         return;
@@ -161,27 +161,32 @@ function renderGroups(filteredList = null) {
             day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
         });
 
+        const isFull = g.currentMembers >= g.maxMembers;
+
         return `
             <div class="group-card">
                 <div>
                     <div class="card-top">
-                        <span class="course-code-badge">[Course ${g.courseCode}]</span>
+                        <span class="course-code-badge">Course ${g.courseCode}</span>
                         <span class="category-tag">${g.category}</span>
                     </div>
                     <h3 class="card-title">${g.topic}</h3>
                     <p class="card-desc">${g.description || 'No additional details provided.'}</p>
                     <ul class="card-info-list">
-                        <li><i class="fa-solid fa-location-dot"></i> ${g.location}</li>
-                        <li><i class="fa-solid fa-calendar-days"></i> ${formattedDate}</li>
-                        <li><i class="fa-solid fa-user-pen"></i> Host: ${g.creator}</li>
+                        <li><i class="fas fa-map-marker-alt"></i> ${g.location}</li>
+                        <li><i class="fas fa-clock"></i> ${formattedDate}</li>
+                        <li><i class="fas fa-user-tie"></i> Host: ${g.creator}</li>
                     </ul>
                 </div>
                 <div class="card-footer">
                     <span class="members-count">
-                        <i class="fa-solid fa-users"></i> ${g.currentMembers} / ${g.maxMembers} Members
+                        <i class="fas fa-users"></i> ${g.currentMembers} / ${g.maxMembers} Members
                     </span>
-                    <button class="btn btn-primary btn-sm" onclick="joinGroup(${g.id})">
-                        <i class="fa-solid fa-right-to-bracket"></i> Join
+                    <button 
+                        class="btn btn-sm ${isFull ? '' : 'btn-success'}" 
+                        onclick="joinGroup(${g.id})" 
+                        ${isFull ? 'disabled style="background:#ccc; cursor:not-allowed;"' : ''}>
+                        ${isFull ? 'Full' : '<i class="fas fa-plus"></i> Join'}
                     </button>
                 </div>
             </div>
